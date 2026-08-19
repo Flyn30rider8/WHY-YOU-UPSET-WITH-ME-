@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorry Baby 🥺</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030303;
+            --deep-glow: rgba(10, 40, 110, 0.28);
+            --rose-red-1: #023e8a;
+            --rose-red-2: #03045e;
+            --rose-red-3: #48cae4;
+            --stem-green: #2d6a4f;
+            --leaf-green: #40916c;
+            --paper-color: rgba(255, 255, 255, 0.04);
+            --paper-border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, var(--deep-glow) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Faint watermark art filling the empty gutters on wide screens */
+        .watermark {
+            position: fixed;
+            top: 0;
+            width: max(0px, calc((100vw - 480px) / 2));
+            height: 100vh;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            opacity: 0.06;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .watermark-left { left: 0; }
+        .watermark-right { right: 0; }
+
+        /* ===================== Phase Screens (1 & 2) ===================== */
+        .phase-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .phase-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .glass-card {
+            background: rgba(20, 20, 20, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 50, 80, 0.2);
+            padding: 40px 32px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(180, 20, 50, 0.15);
+            max-width: 360px;
+            width: 90vw;
+        }
+
+        .phase-headline {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            line-height: 1.5;
+            color: #fff;
+            margin-bottom: 26px;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.4);
+        }
+
+        .apology-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #ffd7de;
+            margin-bottom: 28px;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.45);
+        }
+
+        .card-icon {
+            font-size: 2.6rem;
+            display: block;
+            margin-bottom: 14px;
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        .bloom-btn {
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(201, 24, 74, 0.4);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .bloom-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(201, 24, 74, 0.6);
+        }
+
+        .bloom-btn:active {
+            transform: translateY(1px);
+        }
+
+        .outline-btn {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 13px 28px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .outline-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .shake {
+            animation: shakeAnim 0.45s ease-in-out;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .warning-text {
+            font-size: 0.82rem;
+            color: #ffb3c1;
+            margin-bottom: 4px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.5s ease, max-height 0.5s ease, margin 0.5s ease;
+        }
+
+        .warning-text.visible {
+            opacity: 1;
+            max-height: 40px;
+            margin-bottom: 10px;
+        }
+
+        .arrow-indicator {
+            font-size: 1.4rem;
+            display: block;
+            color: #ff758c;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.5s ease, max-height 0.5s ease, margin 0.5s ease;
+        }
+
+        .arrow-indicator.visible {
+            opacity: 1;
+            max-height: 40px;
+            margin-bottom: 14px;
+            animation: bounceArrow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounceArrow {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(8px); }
+        }
+
+        /* ===================== Phase 3 transitional message ===================== */
+        .phase3-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 10vw;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease, transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: scale(0.96);
+        }
+
+        .phase3-intro.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .phase3-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.6rem;
+            line-height: 1.5;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.6), 0 0 40px rgba(255, 77, 109, 0.3);
+        }
+
+        /* ===================== Cinematic Bouquet Stage ===================== */
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 480px;
+            max-height: 854px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 2;
+        }
+
+        .bouquet-container {
+            position: absolute;
+            bottom: 18%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 480px;
+            pointer-events: none;
+        }
+
+        .bouquet-wrap {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 260px;
+            height: 300px;
+            background: linear-gradient(160deg, #1c1c1c 0%, #0a0a0a 45%, #000000 100%);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.08);
+            clip-path: polygon(0% 0%, 100% 0%, 68% 100%, 32% 100%);
+            z-index: 5;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.6), inset 10px 0 20px rgba(255,255,255,0.03), 0 10px 30px rgba(0,0,0,0.7);
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bouquet-wrap::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(100deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 18px);
+            clip-path: inherit;
+        }
+
+        .bouquet-wrap.visible {
+            transform: translateX(-50%) scale(1);
+        }
+
+        .ribbon-bow {
+            position: absolute;
+            bottom: 45px;
+            left: 50%;
+            width: 78px;
+            height: 70px;
+            transform: translateX(-50%) scale(0);
+            z-index: 6;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s;
+        }
+
+        .ribbon-bow.visible {
+            transform: translateX(-50%) scale(1);
+        }
+
+        .ribbon-loop {
+            position: absolute;
+            top: 4px;
+            width: 34px;
+            height: 26px;
+            background: linear-gradient(135deg, #ff8fa3, #c9184a);
+            border-radius: 50% 50% 50% 4px;
+            box-shadow: inset -3px -4px 8px rgba(0,0,0,0.4), inset 2px 3px 6px rgba(255,255,255,0.25), 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .ribbon-loop-left {
+            left: 3px;
+            transform: rotate(-18deg);
+        }
+
+        .ribbon-loop-right {
+            right: 3px;
+            transform: rotate(18deg) scaleX(-1);
+        }
+
+        .ribbon-knot {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 18px;
+            height: 18px;
+            transform: translateX(-50%) rotate(45deg);
+            background: linear-gradient(135deg, #ff4d6d, #800f2f);
+            border-radius: 4px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.55), inset 1px 1px 3px rgba(255,255,255,0.3);
+            z-index: 2;
+        }
+
+        .ribbon-tail {
+            position: absolute;
+            top: 24px;
+            width: 14px;
+            height: 42px;
+            background: linear-gradient(180deg, #ff758c, #c9184a);
+            clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
+            box-shadow: inset -2px 0 4px rgba(0,0,0,0.35);
+        }
+
+        .ribbon-tail-left {
+            left: 27px;
+            transform: rotate(-10deg);
+        }
+
+        .ribbon-tail-right {
+            left: 37px;
+            transform: rotate(10deg);
+        }
+
+        .ribbon-band {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 22px;
+            height: 220px;
+            transform: translateX(-50%) scaleY(0);
+            transform-origin: bottom center;
+            background: linear-gradient(180deg, #ff8fa3 0%, #ff4d6d 50%, #c9184a 100%);
+            box-shadow: 0 0 12px rgba(255, 77, 109, 0.5), inset -3px 0 6px rgba(0,0,0,0.25), inset 3px 0 6px rgba(255,255,255,0.2);
+            z-index: 5;
+            transition: transform 1.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.5s;
+        }
+
+        .ribbon-band.visible {
+            transform: translateX(-50%) scaleY(1);
+        }
+
+        .stem {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: linear-gradient(to top, #1b4332, var(--stem-green));
+            transform-origin: bottom center;
+            transform: scaleY(0);
+            border-radius: 2px;
+            z-index: 2;
+            transition: transform 1.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .stem.grown {
+            transform: scaleY(1);
+        }
+
+        .leaf {
+            position: absolute;
+            background: linear-gradient(135deg, var(--stem-green), var(--leaf-green));
+            border-radius: 0 100% 0 100%;
+            transform-origin: bottom left;
+            transform: scale(0) rotate(0deg);
+            opacity: 0;
+            z-index: 3;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+
+        .leaf.visible {
+            transform: scale(1) var(--leaf-rot);
+            opacity: 1;
+        }
+
+        .flower-head {
+            position: absolute;
+            width: 80px;
+            height: 90px;
+            transform-origin: center center;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 7;
+            transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .flower-head.bloomed {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .petal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            background: linear-gradient(135deg, var(--rose-red-1), var(--rose-red-2));
+            border-radius: 50% 50% 40% 40%;
+            transform-origin: center bottom;
+            opacity: 0.92;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4), inset 0 0 10px rgba(255, 100, 120, 0.3);
+            transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--rose-red-3);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: floatParticle 4s ease-in-out infinite;
+        }
+
+        .falling-petal {
+            position: absolute;
+            border-radius: 50% 50% 40% 40%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 9;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        @keyframes fallPetal {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            8% { opacity: 0.95; }
+            50% { transform: translate(var(--drift-x), var(--fall-mid)) rotate(var(--rot-mid)); }
+            100% { transform: translate(calc(var(--drift-x) * 1.6), var(--fall-end)) rotate(var(--rot-end)); opacity: 0; }
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(0) rotate(0deg) scale(0.6); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-160px) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Photo Frame */
+        .photo-frame {
+            position: absolute;
+            bottom: 130px;
+            left: 50%;
+            width: 72px;
+            height: 88px;
+            background: #fdfbf3;
+            padding: 5px 5px 16px 5px;
+            border-radius: 3px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1);
+            transform: translateX(-50%) translateY(10px) rotate(-4deg) scale(0);
+            opacity: 0;
+            z-index: 8;
+            transition: transform 1.1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease;
+        }
+
+        .photo-frame.visible {
+            transform: translateX(-50%) translateY(0) rotate(-4deg) scale(1);
+            opacity: 1;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            background: #1a1a1a;
+        }
+
+        /* Final Romantic Message */
+        .final-message {
+            position: absolute;
+            bottom: 6vh;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            text-align: center;
+            opacity: 0;
+            z-index: 20;
+            width: 100%;
+            padding: 0 8vw;
+            transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .final-message.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .romantic-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.25rem;
+            line-height: 1.4;
+            color: #fff;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 20px rgba(72, 202, 228, 0.6), 0 0 40px rgba(72, 202, 228, 0.3);
+            margin-bottom: 8px;
+        }
+
+        .final-emoji {
+            font-size: 1.3rem;
+            display: inline-block;
+            animation: floatIcon 2.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    <div id="watermark-left" class="watermark watermark-left"></div>
+    <div id="watermark-right" class="watermark watermark-right"></div>
+
+    <!-- ===================== Phase 1: The Initial Question ===================== -->
+    <div id="phase1" class="phase-screen">
+        <div class="glass-card">
+            <span class="card-icon">🥺</span>
+            <p class="phase-headline">Why are you upset with me baby? 🥺</p>
+
+            <button id="not-upset-btn" class="outline-btn">Not Upset</button>
+
+            <p id="warning-text" class="warning-text">please sach bol diya karo 🙄</p>
+            <span id="arrow-indicator" class="arrow-indicator">⬇️</span>
+
+            <button id="upset-btn" class="bloom-btn">Upset</button>
+        </div>
+    </div>
+
+    <!-- ===================== Phase 2: The Apology Modal ===================== -->
+    <div id="phase2" class="phase-screen" style="display:none;">
+        <div class="glass-card">
+            <p class="apology-text">sorry baby doll, gussa na karo mera saat, you're my cutie sweetie kuchu puchu pie 🥺❤️</p>
+            <button id="maaf-btn" class="bloom-btn">maaf kardo pls 🌹</button>
+        </div>
+    </div>
+
+    <!-- ===================== Phase 3: Transitional Thank You ===================== -->
+    <div id="phase3-intro" class="phase3-intro">
+        <p class="phase3-text">Thank you! I love you very much jaan ❤️</p>
+    </div>
+
+    <!-- ===================== Phase 3: Cinematic Bouquet Stage ===================== -->
+    <main id="stage" class="stage">
+        <div id="bouquet-container" class="bouquet-container">
+            <!-- Dynamically generated stems, leaves, wrapping paper, and multi-layered roses compile here -->
+            <div id="photo-frame" class="photo-frame">
+                <img id="framed-photo" src="" alt="">
+            </div>
+        </div>
+        <audio id="bgm-audio" loop></audio>
+        <div id="final-message" class="final-message">
+            <p class="romantic-text">thank you for receiving my apology baby doll, my cutie pie</p>
+            <span class="final-emoji">🌷</span>
+        </div>
+    </main>
+
+    <script>
+        /* ============================================================
+           EDIT THIS SECTION TO ADD YOUR OWN FILES
+           ------------------------------------------------------------
+           Put your photo and music files in the SAME FOLDER as this
+           HTML file, then use Find & Replace (Ctrl+H in VS Code,
+           "Replace All") to swap each placeholder for your real
+           filename:
+
+             Find: your-photo.jpg            Replace: yourfile.jpg
+             Find: your-music.mp3            Replace: yourfile.mp3
+             Find: your-watermark-left.jpg   Replace: yourfile.jpg
+             Find: your-watermark-right.jpg  Replace: yourfile.jpg
+
+           It's fine to hit "Replace All" for each — every match across
+           the file is meant to be replaced together.
+
+           Don't want a photo, music, or watermark? Just delete the
+           placeholder text so the line reads "" (empty quotes), and
+           that feature will be skipped.
+           ============================================================ */
+        const CONFIG = {
+            // Her photo — shown in the small polaroid frame in the bouquet
+            photoSrc: "your-photo.jpg",
+
+            // Background music — starts playing the moment the bouquet blooms
+            bgmSrc: "Ekhon Onek Raat (এখন অনক রত )  Hemlock Society  Anupam Roy  Srijit  Parambrata  Koel  SVF.mp3",
+
+            // Faint watermark art shown in the empty space to the LEFT of the bouquet
+            // (only visible on wide/desktop screens)
+            watermarkLeftSrc: "your-watermark-left.jpg",
+
+            // Faint watermark art shown in the empty space to the RIGHT of the bouquet
+            watermarkRightSrc: "your-watermark-right.jpg"
+        };
+        /* ============================================================ */
+
+        // A file is treated as "provided" once its name no longer starts
+        // with "your-" — this stays correct even if Find & Replace All
+        // updates every occurrence of a placeholder at once.
+        const isProvided = (key) => {
+            const value = CONFIG[key];
+            return !!value && !value.startsWith('your-');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            /* ---------- Element references ---------- */
+            const phase1 = document.getElementById('phase1');
+            const phase2 = document.getElementById('phase2');
+            const phase3Intro = document.getElementById('phase3-intro');
+            const notUpsetBtn = document.getElementById('not-upset-btn');
+            const upsetBtn = document.getElementById('upset-btn');
+            const warningText = document.getElementById('warning-text');
+            const arrowIndicator = document.getElementById('arrow-indicator');
+            const maafBtn = document.getElementById('maaf-btn');
+
+            const bouquetContainer = document.getElementById('bouquet-container');
+            const finalMessage = document.getElementById('final-message');
+            const photoFrame = document.getElementById('photo-frame');
+            const framedPhoto = document.getElementById('framed-photo');
+            const bgmAudio = document.getElementById('bgm-audio');
+            const watermarkLeft = document.getElementById('watermark-left');
+            const watermarkRight = document.getElementById('watermark-right');
+
+            const hasPhoto = isProvided('photoSrc');
+            const hasMusic = isProvided('bgmSrc');
+
+            if (hasPhoto) framedPhoto.src = CONFIG.photoSrc;
+            if (hasMusic) bgmAudio.src = CONFIG.bgmSrc;
+            if (isProvided('watermarkLeftSrc')) {
+                watermarkLeft.style.backgroundImage = `url("${CONFIG.watermarkLeftSrc}")`;
+            }
+            if (isProvided('watermarkRightSrc')) {
+                watermarkRight.style.backgroundImage = `url("${CONFIG.watermarkRightSrc}")`;
+            }
+
+            /* ---------- Phase 1: Not Upset / Upset ---------- */
+            notUpsetBtn.addEventListener('click', () => {
+                notUpsetBtn.classList.remove('shake');
+                void notUpsetBtn.offsetWidth; // restart animation if clicked again
+                notUpsetBtn.classList.add('shake');
+
+                warningText.classList.add('visible');
+                arrowIndicator.classList.add('visible');
+            });
+
+            upsetBtn.addEventListener('click', () => {
+                phase1.classList.add('fade-out');
+                setTimeout(() => {
+                    phase1.style.display = 'none';
+                    phase2.style.display = 'flex';
+                    requestAnimationFrame(() => phase2.classList.remove('fade-out'));
+                }, 600);
+            });
+
+            /* ---------- Phase 2: Apology -> Phase 3 ---------- */
+            maafBtn.addEventListener('click', () => {
+                phase2.classList.add('fade-out');
+
+                setTimeout(() => {
+                    phase2.style.display = 'none';
+
+                    phase3Intro.classList.add('visible');
+
+                    if (hasMusic) {
+                        bgmAudio.currentTime = 0;
+                        bgmAudio.play().catch(() => {});
+                    }
+
+                    setTimeout(() => {
+                        phase3Intro.classList.remove('visible');
+
+                        setTimeout(() => {
+                            beginBouquetSequence();
+                        }, 400);
+                    }, 2000);
+                }, 600);
+            });
+
+            /* ---------- Phase 3: Bouquet Bloom Engine ---------- */
+            const rosesConfig = [
+                { x: 160, y: 120, height: 320, angle: -12, scale: 1.1 },
+                { x: 100, y: 150, height: 280, angle: -28, scale: 0.9 },
+                { x: 220, y: 140, height: 290, angle: 22, scale: 0.95 },
+                { x: 130, y: 90,  height: 350, angle: -5,  scale: 1.2 },
+                { x: 190, y: 110, height: 340, angle: 8,   scale: 1.15 },
+                { x: 70,  y: 170, height: 260, angle: -38, scale: 0.85 },
+                { x: 250, y: 165, height: 265, angle: 35,  scale: 0.88 },
+                { x: 160, y: 60,  height: 370, angle: 0,   scale: 1.05 },
+                { x: 205, y: 95,  height: 330, angle: 15,  scale: 1.0 },
+                { x: 115, y: 100, height: 335, angle: -18, scale: 1.02 }
+            ];
+
+            function beginBouquetSequence() {
+                const wrap = document.createElement('div');
+                wrap.className = 'bouquet-wrap';
+                bouquetContainer.appendChild(wrap);
+
+                const band = document.createElement('div');
+                band.className = 'ribbon-band';
+                bouquetContainer.appendChild(band);
+
+                const ribbon = document.createElement('div');
+                ribbon.className = 'ribbon-bow';
+                ribbon.innerHTML = `
+                    <div class="ribbon-tail ribbon-tail-left"></div>
+                    <div class="ribbon-tail ribbon-tail-right"></div>
+                    <div class="ribbon-loop ribbon-loop-left"></div>
+                    <div class="ribbon-loop ribbon-loop-right"></div>
+                    <div class="ribbon-knot"></div>
+                `;
+                bouquetContainer.appendChild(ribbon);
+
+                setTimeout(() => {
+                    wrap.classList.add('visible');
+                    band.classList.add('visible');
+                    ribbon.classList.add('visible');
+                }, 100);
+
+                setTimeout(startBouquetAnimation, 400);
+            }
+
+            function startBouquetAnimation() {
+                if (hasPhoto) {
+                    setTimeout(() => {
+                        photoFrame.classList.add('visible');
+                    }, 1400);
+                }
+
+                rosesConfig.forEach((config, index) => {
+                    const stemDelay = index * 250;
+
+                    setTimeout(() => {
+                        const stem = document.createElement('div');
+                        stem.className = 'stem';
+                        stem.style.height = `${config.height}px`;
+                        stem.style.left = `${config.x}px`;
+                        stem.style.transformOrigin = 'bottom center';
+                        stem.style.transform = `translateX(-50%) rotate(${config.angle}deg) scaleY(0)`;
+                        bouquetContainer.appendChild(stem);
+
+                        void stem.offsetWidth;
+                        stem.style.transform = `translateX(-50%) rotate(${config.angle}deg) scaleY(1)`;
+                        stem.classList.add('grown');
+
+                        createLeaves(config.x, config.height, config.angle);
+
+                        setTimeout(() => {
+                            const rad = (config.angle * Math.PI) / 180;
+                            const topX = config.x + Math.sin(rad) * config.height;
+                            const topY = 480 - Math.cos(rad) * config.height;
+
+                            createTulipHead(topX, topY, config.scale, index % 2 === 0 ? 'blue' : 'white');
+                        }, 1200);
+
+                    }, stemDelay);
+                });
+
+                setTimeout(createParticles, 2600);
+                setTimeout(createFallingPetals, 3000);
+
+                setTimeout(() => {
+                    finalMessage.classList.add('visible');
+                }, 5200);
+            }
+
+            function createLeaves(stemX, stemHeight, stemAngle) {
+                const leafHeights = [0.22, 0.42, 0.6, 0.78];
+                leafHeights.forEach((ratio, i) => {
+                    setTimeout(() => {
+                        const leaf = document.createElement('div');
+                        leaf.className = 'leaf';
+
+                        const leafY = stemHeight * ratio;
+                        const rad = (stemAngle * Math.PI) / 180;
+                        const leafX = stemX + Math.sin(rad) * leafY;
+
+                        leaf.style.left = `${leafX}px`;
+                        leaf.style.bottom = `${leafY}px`;
+
+                        const sideRot = i % 2 === 0 ? 'rotate(-35deg) scale(1)' : 'rotate(35deg) scaleX(-1)';
+                        leaf.style.setProperty('--leaf-rot', sideRot);
+                        const leafScale = 0.85 + Math.random() * 0.35;
+                        leaf.style.width = `${24 * leafScale}px`;
+                        leaf.style.height = `${14 * leafScale}px`;
+
+                        bouquetContainer.appendChild(leaf);
+                        setTimeout(() => leaf.classList.add('visible'), 50);
+                    }, 500 + (i * 180));
+                });
+            }
+
+            function createTulipHead(x, y, scaleMultiplier, colorType) {
+                const flowerHead = document.createElement('div');
+                flowerHead.className = 'flower-head';
+                flowerHead.style.left = `${x}px`;
+                flowerHead.style.top = `${y}px`;
+                flowerHead.style.transform = `translate(-50%, -50%) scale(0) rotate(${Math.random() * 20 - 10}deg)`;
+                bouquetContainer.appendChild(flowerHead);
+
+                // Two color themes so the bouquet reads as a mixed blue & white tulip bunch
+                const palette = colorType === 'white'
+                    ? { highlight: '#ffffff', mid: '#eef4fb', edge: '#c3d6ea', shadow: '#8fa9c4' }
+                    : { highlight: '#caf0f8', mid: '#48cae4', edge: '#0077b6', shadow: '#03045e' };
+
+                // Tulip cup: an inner ring of 3 tight petals + an outer ring of 3 larger
+                // petals, each an elongated rounded shape rather than a flat rose petal.
+                const layers = [
+                    { count: 3, size: 44, radius: 3,  delay: 0,   rotOffset: 0,  spreadTilt: 6  },
+                    { count: 3, size: 58, radius: 9,  delay: 260, rotOffset: 60, spreadTilt: 16 }
+                ];
+
+                layers.forEach(layer => {
+                    for (let i = 0; i < layer.count; i++) {
+                        const petal = document.createElement('div');
+                        petal.className = 'petal';
+
+                        const baseAngle = (i / layer.count) * 360 + layer.rotOffset;
+                        const angle = baseAngle + (Math.random() * 10 - 5);
+                        const petalSize = layer.size * (0.9 + Math.random() * 0.2) * scaleMultiplier;
+                        const tiltVariation = layer.spreadTilt + Math.random() * 8;
+
+                        // Elongated, rounded-point petal shape — tulip petals are
+                        // tall ovals that taper gently at the tip, cupped inward.
+                        petal.style.width = `${petalSize * 0.56}px`;
+                        petal.style.height = `${petalSize}px`;
+                        petal.style.borderRadius = '50% 50% 42% 42% / 68% 68% 30% 30%';
+                        petal.style.background = `linear-gradient(200deg, ${palette.highlight} 0%, ${palette.mid} 45%, ${palette.edge} 78%, ${palette.shadow} 100%)`;
+                        petal.style.boxShadow = `inset -3px -5px 8px rgba(0,0,0,0.25), inset 2px 4px 6px rgba(255,255,255,0.35), 0 3px 6px rgba(0,0,0,0.4)`;
+                        petal.style.transform = `translate(-50%, -95%) rotate(${angle}deg) scale(0.2)`;
+                        petal.style.opacity = '0';
+
+                        flowerHead.appendChild(petal);
+
+                        setTimeout(() => {
+                            petal.style.opacity = '0.98';
+                            petal.style.transform = `translate(-50%, -95%) rotate(${angle}deg) translateY(-${layer.radius}px) scale(1)`;
+                        }, layer.delay + (i * 60));
+                    }
+                });
+
+                setTimeout(() => {
+                    flowerHead.classList.add('bloomed');
+                    flowerHead.style.transform = `translate(-50%, -50%) scale(${scaleMultiplier})`;
+                }, 100);
+            }
+
+            function createFallingPetals() {
+                const petalPalettes = [
+                    { mid: '#0096c7', shadow: '#03071e' },
+                    { mid: '#0077b6', shadow: '#03071e' },
+                    { mid: '#48cae4', shadow: '#023e8a' },
+                    { mid: '#023e8a', shadow: '#03071e' },
+                    { mid: '#eef4fb', shadow: '#8fa9c4' },
+                    { mid: '#ffffff', shadow: '#c3d6ea' }
+                ];
+                const petalCount = 16;
+
+                for (let i = 0; i < petalCount; i++) {
+                    setTimeout(() => {
+                        const spawnX = 20 + Math.random() * 280;
+                        const spawnY = -60 - Math.random() * 80;
+                        const petal = document.createElement('div');
+                        petal.className = 'falling-petal';
+
+                        const size = 10 + Math.random() * 10;
+                        const palette = petalPalettes[Math.floor(Math.random() * petalPalettes.length)];
+                        const driftX = (Math.random() * 140 - 70);
+                        const fallDistance = 420 + Math.random() * 160;
+                        const rotStart = Math.random() * 60 - 30;
+                        const duration = 4.5 + Math.random() * 3;
+
+                        petal.style.width = `${size * 0.75}px`;
+                        petal.style.height = `${size}px`;
+                        petal.style.left = `${spawnX}px`;
+                        petal.style.top = `${spawnY}px`;
+                        petal.style.borderRadius = '55% 45% 60% 40% / 75% 75% 25% 25%';
+                        petal.style.background = `radial-gradient(ellipse at 35% 25%, #ffffff 0%, ${palette.mid} 50%, ${palette.shadow} 100%)`;
+                        petal.style.setProperty('--drift-x', `${driftX}px`);
+                        petal.style.setProperty('--fall-mid', `${fallDistance * 0.55}px`);
+                        petal.style.setProperty('--fall-end', `${fallDistance}px`);
+                        petal.style.setProperty('--rot-mid', `${rotStart + 140}deg`);
+                        petal.style.setProperty('--rot-end', `${rotStart + 320}deg`);
+                        petal.style.animation = `fallPetal ${duration}s ease-in forwards`;
+
+                        bouquetContainer.appendChild(petal);
+
+                        setTimeout(() => petal.remove(), duration * 1000 + 100);
+                    }, i * 350 + Math.random() * 400);
+                }
+            }
+
+            function createParticles() {
+                for (let i = 0; i < 18; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+
+                    const size = Math.random() * 6 + 4;
+                    const startX = 160 + (Math.random() * 200 - 100);
+                    const startY = 320 + (Math.random() * 100 - 50);
+                    const duration = 3.5 + Math.random() * 2.5;
+                    const delay = Math.random() * 3;
+
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size * 0.8}px`;
+                    particle.style.left = `${startX}px`;
+                    particle.style.bottom = `${startY}px`;
+                    particle.style.animationDuration = `${duration}s`;
+                    particle.style.animationDelay = `${delay}s`;
+
+                    bouquetContainer.appendChild(particle);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
